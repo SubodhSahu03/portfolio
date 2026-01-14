@@ -3,11 +3,15 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
-  root: "client", // 👈 IMPORTANT
+  root: "client",
   plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "client/src"),
     },
+  },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
   },
 });
