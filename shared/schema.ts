@@ -1,8 +1,17 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // === TABLE DEFINITIONS ===
+
+// User table (Restored)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -53,6 +62,11 @@ export const messages = pgTable("messages", {
 });
 
 // === SCHEMAS ===
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+});
+
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true });
 export const insertSkillSchema = createInsertSchema(skills).omit({ id: true });
 export const insertEducationSchema = createInsertSchema(education).omit({ id: true });
@@ -61,6 +75,9 @@ export const insertSocialSchema = createInsertSchema(socials).omit({ id: true })
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });
 
 // === TYPES ===
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
 export type Project = typeof projects.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 
