@@ -1,0 +1,107 @@
+import { z } from 'zod';
+import { 
+  insertProjectSchema, 
+  insertSkillSchema, 
+  insertEducationSchema, 
+  insertCertificationSchema, 
+  insertSocialSchema,
+  insertMessageSchema,
+  projects,
+  skills,
+  education,
+  certifications,
+  socials,
+  messages
+} from './schema';
+
+export const errorSchemas = {
+  validation: z.object({
+    message: z.string(),
+    field: z.string().optional(),
+  }),
+  notFound: z.object({
+    message: z.string(),
+  }),
+  internal: z.object({
+    message: z.string(),
+  }),
+};
+
+export const api = {
+  projects: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/projects',
+      responses: {
+        200: z.array(z.custom<typeof projects.$inferSelect>()),
+      },
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/projects/:id',
+      responses: {
+        200: z.custom<typeof projects.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    }
+  },
+  skills: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/skills',
+      responses: {
+        200: z.array(z.custom<typeof skills.$inferSelect>()),
+      },
+    }
+  },
+  education: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/education',
+      responses: {
+        200: z.array(z.custom<typeof education.$inferSelect>()),
+      },
+    }
+  },
+  certifications: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/certifications',
+      responses: {
+        200: z.array(z.custom<typeof certifications.$inferSelect>()),
+      },
+    }
+  },
+  socials: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/socials',
+      responses: {
+        200: z.array(z.custom<typeof socials.$inferSelect>()),
+      },
+    }
+  },
+  contact: {
+    send: {
+      method: 'POST' as const,
+      path: '/api/contact',
+      input: insertMessageSchema,
+      responses: {
+        201: z.custom<typeof messages.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    }
+  }
+};
+
+export function buildUrl(path: string, params?: Record<string, string | number>): string {
+  let url = path;
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
+    });
+  }
+  return url;
+}
